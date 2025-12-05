@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ウォーキングアプリ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 基本設定 */
+        body {
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            background-color: #e0e0e0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* スマホ枠 */
+        .app-container {
+            width: 375px;
+            height: 812px;
+            background-color: #fff;
+            border-radius: 30px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 画面の切り替え設定 */
+        .screen {
+            display: none; /* 基本は非表示 */
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            background-color: #fff;
+            position: absolute; /* 全画面を重ねる */
+            top: 0;
+            left: 0;
+        }
+
+        .screen.active {
+            display: flex; /* activeがついている時だけ表示 */
+            z-index: 10;
+        }
+
+        /* ヘッダー */
+        .header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .date-box { border: 1px solid #333; padding: 5px 15px; border-radius: 5px; }
+
+        /* コンテンツ */
+        .content { flex: 1; padding: 20px; overflow-y: auto; }
+
+        /* グラフ周り */
+        .stats-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .circle-graph {
+            width: 140px; height: 140px; border-radius: 50%;
+            background: conic-gradient(#4CAF50 66%, #eee 0);
+            display: flex; justify-content: center; align-items: center;
+        }
+        .circle-inner {
+            width: 120px; height: 120px; background: #fff; border-radius: 50%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .step-count-big { font-size: 28px; font-weight: bold; }
+        
+        .stats-details { display: flex; flex-direction: column; gap: 15px; width: 45%; }
+        .stat-item { display: flex; align-items: center; gap: 10px; }
+        .stat-icon { width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 5px;}
+
+        /* メニューボタン（2x2） */
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .menu-card {
+            border: 1px solid #ccc; border-radius: 15px; aspect-ratio: 1;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: bold; cursor: pointer; text-align: center;
+            background: #fff; transition: background 0.2s;
+        }
+        .menu-card:active { background-color: #ddd; } /* タップ時の色変化 */
+
+        /* サブ画面ヘッダー */
+        .sub-header {
+            padding: 20px; background: #4CAF50; color: white;
+            display: flex; align-items: center; font-weight: bold;
+        }
+        .back-btn { margin-right: 15px; cursor: pointer; font-size: 20px; }
+
+        /* テーブルとリスト */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border-bottom: 1px solid #ddd; padding: 15px 10px; text-align: left; }
+        
+        .achievement-list li {
+            display: flex; justify-content: space-between;
+            padding: 15px 0; border-bottom: 1px solid #eee;
+        }
+        .achievement-list li span:last-child { font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div id="main" class="screen active">
+            <div class="header">
+                <div class="date-box">日付 11月25日</div>
+                <div>歩数: 3300</div>
+            </div>
+            <div class="content">
+                <div class="stats-section">
+                    <div class="circle-graph">
+                        <div class="circle-inner">
+                            <i class="fas fa-walking" style="color:#4CAF50;"></i>
+                            <div class="step-count-big">3300</div>
+                            <div style="font-size:12px; color:#888;">/ 5000</div>
+                        </div>
+                    </div>
+                    <div class="stats-details">
+                        <div class="stat-item"><div class="stat-icon" style="background:#ffebee; color:red;"><i class="fas fa-fire"></i></div><div><div style="font-size:12px; color:#888;">カロリー</div><b>78 kcal</b></div></div>
+                        <div class="stat-item"><div class="stat-icon" style="background:#e3f2fd; color:blue;"><i class="fas fa-road"></i></div><div><div style="font-size:12px; color:#888;">距離</div><b>2.38 km</b></div></div>
+                        <div class="stat-item"><div class="stat-icon" style="background:#fff3e0; color:orange;"><i class="fas fa-clock"></i></div><div><div style="font-size:12px; color:#888;">時間</div><b>32 分</b></div></div>
+                    </div>
+                </div>
+
+                <div class="menu-grid">
+                    <div class="menu-card" onclick="goPage('qr')">QR読み取り</div>
+                    <div class="menu-card" onclick="goPage('spot')">どこにあるのか<br>(スポット)</div>
+                    <div class="menu-card" onclick="goPage('prize')">景品交換</div>
+                    <div class="menu-card" onclick="goPage('achieve')">実績</div>
+                </div>
+            </div>
+            <div style="margin-top:auto; padding:15px; display:flex; justify-content:space-around; border-top:1px solid #eee;">
+                <i class="fas fa-home" style="font-size:24px;"></i>
+                <i class="far fa-compass" style="font-size:24px;"></i>
+                <i class="far fa-user" style="font-size:24px;"></i>
+            </div>
+        </div>
+
+        <div id="qr" class="screen">
+            <div class="sub-header">
+                <span class="back-btn" onclick="goPage('main')"><i class="fas fa-arrow-left"></i></span>
+                QR読み取り
+            </div>
+            <div class="content" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <i class="fas fa-qrcode" style="font-size:80px; margin-bottom:20px;"></i>
+                <p style="font-size:20px; font-weight:bold;">読み取りを行う</p>
+            </div>
+        </div>
+
+        <div id="spot" class="screen">
+            <div class="sub-header">
+                <span class="back-btn" onclick="goPage('main')"><i class="fas fa-arrow-left"></i></span>
+                どこにあるのか
+            </div>
+            <div class="content">
+                <table>
+                    <tr><th>目的地</th></tr>
+                    <tr><td>A</td></tr>
+                    <tr><td>B</td></tr>
+                    <tr><td>C</td></tr>
+                    <tr><td>D</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div id="prize" class="screen">
+            <div class="sub-header">
+                <span class="back-btn" onclick="goPage('main')"><i class="fas fa-arrow-left"></i></span>
+                景品交換
+            </div>
+            <div class="content">
+                <table>
+                    <tr><th>景品</th><th>必要スタンプ</th></tr>
+                    <tr><td>A</td><td>スタンプ 2個</td></tr>
+                    <tr><td>B</td><td>スタンプ 5個</td></tr>
+                    <tr><td>C</td><td>スタンプ 10個</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div id="achieve" class="screen">
+            <div class="sub-header">
+                <span class="back-btn" onclick="goPage('main')"><i class="fas fa-arrow-left"></i></span>
+                実績
+            </div>
+            <div class="content">
+                <ul class="achievement-list" style="list-style:none; padding:0;">
+                    <li><span>今まで歩いた累計距離</span> <span>120.5 km</span></li>
+                    <li><span>累計歩数</span> <span>150,000 歩</span></li>
+                    <li><span>消費カロリー</span> <span>4,500 kcal</span></li>
+                    <li><span>スタンプ数</span> <span>12 個</span></li>
+                    <li><span>歩数</span> <span>3,300 歩</span></li>
+                    <li><span>廻ったスポット数</span> <span>8 箇所</span></li>
+                    <li><span>景品交換数</span> <span>3 回</span></li>
+                    <li><span>レアスタンプ個数</span> <span>1 個</span></li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 画面切り替えプログラム
+        function goPage(pageId) {
+            // 1. 全ての画面を非表示にする
+            const pages = document.querySelectorAll('.screen');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // 2. 指定されたIDの画面だけを表示する
+            const target = document.getElementById(pageId);
+            if (target) {
+                target.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
